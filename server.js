@@ -29,7 +29,7 @@ const price = body.price;
 const method = body.method || body.paymentMethod;
 const trxId = body.trxId || body.transactionId;
 
-    const { uid, phone, package: pkg, price, method, trxId } = req.body || {};
+    
 
     if (!uid || !phone || !pkg) {
       return res.status(400).json({ error: 'Missing required order fields.' });
