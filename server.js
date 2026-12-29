@@ -2,6 +2,20 @@ const express = require('express');
 const cors = require('cors');
 
 const app = express();
+const express = require('express');
+const cors = require('cors');
+
+const app = express();
+
+app.use(cors()); // <-- paste right here (before routes)
+app.use(express.json());
+
+app.get('/', (req, res) => {
+  res.status(200).send('Backend is up');
+});
+
+// your app.post('/api/order', ...) stays below this
+
 const PORT = process.env.PORT || 3000;
 
 app.use(cors({
