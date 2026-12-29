@@ -21,6 +21,14 @@ app.get('/', (req, res) => {
 // Order route that sends to Telegram
 app.post('/api/order', async (req, res) => {
   try {
+    const body = req.body || {};
+const uid = body.uid || body.playerUid;
+const phone = body.phone || body.senderNumber || body.whatsapp;
+const pkg = body.package || body.pkg;
+const price = body.price;
+const method = body.method || body.paymentMethod;
+const trxId = body.trxId || body.transactionId;
+
     const { uid, phone, package: pkg, price, method, trxId } = req.body || {};
 
     if (!uid || !phone || !pkg) {
