@@ -2,6 +2,9 @@ const express = require('express');
 const cors = require('cors');
 
 const app = express();
+const cors = require('cors');
+app.use(cors({ origin: '*' }));
+
 const PORT = process.env.PORT || 3000;
 
 // Allow your GitHub Pages frontend to call this server
