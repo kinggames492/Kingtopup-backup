@@ -19,7 +19,7 @@ app.get('/', (req, res) => {
 });
 
 // Order route that sends to Telegram
-app.post('/api/topup', async (req, res) => {
+app.post('/api/order', async (req, res) => {
   try {
     const { uid, phone, package: pkg, price, method, trxId } = req.body || {};
 
