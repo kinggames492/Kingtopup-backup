@@ -22,6 +22,10 @@ app.get('/', (req, res) => {
 });
 
 // Order route that sends to Telegram
+app.get('/', (req, res) => {
+  res.status(200).send('Backend is up');
+});
+
 app.post('/api/order', async (req, res) => {
   try {
     const body = req.body || {};
