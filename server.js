@@ -3,9 +3,9 @@ const cors = require('cors');
 
 const app = express();
 
-const cors = require('cors');
 
-const app = express();
+
+
 
 app.use(cors()); // <-- paste right here (before routes)
 app.use(express.json());
