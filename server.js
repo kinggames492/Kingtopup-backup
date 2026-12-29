@@ -53,7 +53,8 @@ app.get('/', (req, res) => {
 app.post('/api/order', async (req, res) => {
   try {
     const order = req.body;
-    console.log('Received order:', order);
+    console.log('ORDER HIT:', req.body);
+ 
 
     const token = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_CHAT_ID;
