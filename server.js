@@ -17,8 +17,8 @@ app.get('/', (req, res) => {
 
 app.get('/api/tg-check', async (req, res) => {
   try {
-    const token = process.env.TELEGRAM_BOT_TOKEN;
-    const chatId = process.env.TELEGRAM_CHAT_ID;
+    const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+    const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
 
     if (!token || !chatId) {
       return res.status(400).json({
@@ -45,8 +45,8 @@ app.post('/api/order', async (req, res) => {
     const order = req.body;
     console.log('ORDER HIT:', order);
 
-    const token = process.env.TELEGRAM_BOT_TOKEN;
-    const chatId = process.env.TELEGRAM_CHAT_ID;
+    const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+    const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
 
     if (!token || !chatId) {
       console.error('Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID');
