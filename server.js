@@ -44,7 +44,6 @@ app.post("/api/orders", async (req, res) => {
 
   console.log("NEW ORDER:", order);
 
-  // Optional Telegram notification (set TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID in Render Env Vars)
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
