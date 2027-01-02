@@ -1,12 +1,15 @@
 {
-  "name": "kingtopup-backend",
+  "name": "king-topup-backend",
   "version": "1.0.0",
   "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0 <27.0.0"
+  },
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
-    "cors": "^2.8.5",
+    "cors": "^2.8.6",
     "express": "^5.3.0"
   }
 }
