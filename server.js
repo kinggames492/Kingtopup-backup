@@ -1,85 +1,82 @@
-const express = require('express');
-const cors = require('cors');
+const express = require("express");
+const cors = require("cors");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors({
-  origin: '*',
-  methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type'],
-}));
+app.use(cors());
 app.use(express.json());
 
-app.get('/', (req, res) => {
-  res.status(200).send('Backend is up');
+// Health check so https://kingtopup-backup.onrender.com/ doesn't 404
+app.get("/", (req, res) => {
+  res.status(200).json({ status: "ok", service: "King Topup Backend" });
 });
 
-app.get('/api/tg-check', async (req, res) => {
-  try {
-    const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-    const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+// Matches BACKEND_URL = "https://kingtopup-backup.onrender.com/api/orders"
+app.post("/api/orders", async (req, res) => {
+  const {
+    store = "King Topup",
+    game,
+    card,
+    pack,
+    price,
+    playerId,
+    method,
+    trxId
+  } = req.body || {};
 
-    if (!token || !chatId) {
-      return res.status(400).json({
-        ok: false,
-        hasToken: Boolean(token),
-        hasChatId: Boolean(chatId),
-      });
-    }
-
-    const tgRes = await fetch(`https://api.telegram.org/bot${token}/getMe`);
-    const data = await tgRes.json();
-    return res.status(tgRes.status).json({
-      botCheck: data,
-      chatIdPreview: String(chatId).slice(0, 3) + '...',
-    });
-  } catch (err) {
-    console.error('TG check error:', err);
-    return res.status(500).json({ ok: false, error: err.message });
+  if (!game || !pack || !playerId || !method || !trxId) {
+    return res.status(400).json({ error: "Missing required order fields." });
   }
-});
 
-app.post('/api/order', async (req, res) => {
-  try {
-    const order = req.body;
-    console.log('ORDER HIT:', order);
+  const order = {
+    id: `KT-${Date.now().toString(36).toUpperCase()}`,
+    store,
+    game,
+    card,
+    pack,
+    price,
+    playerId,
+    method,
+    trxId,
+    createdAt: new Date().toISOString()
+  };
 
-    const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-    const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  console.log("NEW ORDER:", order);
 
-    if (!token || !chatId) {
-      console.error('Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID');
-      return res.status(500).json({
-        ok: false,
-        error: 'Telegram env vars are missing on the server',
+  // Optional Telegram notification (set TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID in Render Env Vars)
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+
+  if (botToken && chatId) {
+    const message = [
+      `👑 *${order.store} — New Order*`,
+      `• Order ID: \`${order.id}\``,
+      `• Game: ${order.game} (${order.card || "Topup"})`,
+      `• Pack: ${order.pack} — ৳${order.price}`,
+      `• Player ID: \`${order.playerId}\``,
+      `• Method: ${order.method}`,
+      `• TrxID: \`${order.trxId}\``
+    ].join("\n");
+
+    try {
+      await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message,
+          parse_mode: "Markdown"
+        })
       });
+    } catch (err) {
+      console.error("Telegram notify failed:", err.message);
     }
-
-    const text = `New Order:\n${JSON.stringify(order, null, 2)}`;
-    const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text }),
-    });
-
-    const tgData = await tgRes.text();
-    if (!tgRes.ok) {
-      console.error('Telegram API error:', tgRes.status, tgData);
-      return res.status(502).json({
-        ok: false,
-        error: `Telegram rejected message (${tgRes.status})`,
-        details: tgData,
-      });
-    }
-
-    return res.status(200).json({ ok: true, message: 'Order sent to Telegram' });
-  } catch (err) {
-    console.error('Order handler error:', err);
-    return res.status(500).json({ ok: false, error: err.message });
   }
+
+  return res.status(201).json({ ok: true, orderId: order.id });
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`King Topup backend listening on port ${PORT}`);
 });
